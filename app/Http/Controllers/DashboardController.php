@@ -2,35 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Property;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        // 1. معرفة المستخدم الحالي الذي سجل دخوله
+        $user = Auth::user();
+        
+        // 2. تجهيز استعلام أساسي للعقارات
+        $query = Property::query();
 
-        // إذا كان المستخدم مديراً، يرى إحصائيات كل النظام
-        if ($user && $user->hasRole('admin')) {
-            $totalProperties = Property::count();
-            $latestProperties = Property::with('images')->latest()->take(5)->get();
+        // 3. تطبيق فلتر الصلاحيات (المدير، المالك، المستأجر)
+        if ($user->role === 'admin') {
+            // المدير: لا نضع أي فلتر، الاستعلام يجلب كل شيء
         } 
-        // إذا كان مالكاً، يرى إحصائيات عقاراته فقط
-        elseif ($user && $user->hasRole('owner')) {
-            $totalProperties = Property::where('user_id', $user->id)->count();
-            $latestProperties = Property::with('images')->where('user_id', $user->id)->latest()->take(5)->get();
+        elseif ($user->role === 'owner') {
+            // المالك: يجلب العقارات التي تحمل الـ ID الخاص به فقط
+            $query->where('user_id', $user->id);
         } 
-        // للمستخدم العادي أو الزائر
-        else {
-            $totalProperties = 0;
-            $latestProperties = collect(); // مجموعة فارغة
+        elseif ($user->role === 'tenant') {
+            // المستأجر: يجلب العقارات المتاحة للاستئجار فقط (حسب الحالة التي تستخدمها)
+            $query->where('status', 'متاح'); 
         }
 
-        $availableProperties = $totalProperties; // مؤقتاً
-        $soldProperties = 0; // مؤقتاً
+        // 4. جلب الإحصائيات لعرضها في المربعات العلوية في لوحة التحكم
+        $totalProperties = (clone $query)->count();
+        $availableProperties = (clone $query)->where('status', 'متاح')->count();
+        $soldProperties = (clone $query)->where('status', 'مباع')->count();
 
-        // نعيد صفحة الداشبورد وليس صفحة index العقارات
+        // 5. جلب أحدث العقارات للجدول السفلي
+        $latestProperties = (clone $query)->orderBy('id', 'desc')->take(5)->get();
+
+        // 6. إرسال البيانات إلى صفحة العرض (Blade)
         return view('dashboard', compact(
             'totalProperties', 
             'availableProperties', 
