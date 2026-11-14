@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PropertyImage extends Model
 {
     protected $table = 'property_images';
+
     protected $fillable = [
         'property_id',
         'image_path',
@@ -14,13 +16,20 @@ class PropertyImage extends Model
         'sort_order',
     ];
 
+    protected $casts = [
+        'is_main' => 'boolean',
+        'sort_order' => 'integer',
+    ];
 
-    public function property()
+    public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
     }
-    public function getImageUrlAttribute()
+
+    public function getImageUrlAttribute(): string
     {
-        return asset('storage/' . $this->image_path);
+        return asset(
+            'storage/' . ltrim($this->image_path, '/')
+        );
     }
 }

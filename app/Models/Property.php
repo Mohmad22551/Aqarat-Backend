@@ -2,46 +2,88 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Property extends Model
 {
     use HasFactory;
+
+    protected $table = 'properties';
+
     protected $fillable = [
-        // 'admin_id',
         'user_id',
-        'type',
-        'address',
-        'price',
         'status',
-        'description',
+        'approval_status',
+        'type',
+        'purpose',
+        'address',
         'city',
+        'price',
+        'currency',
         'area',
         'rooms',
         'bathrooms',
         'floors',
+        'description',
+        'rent_period',
     ];
-    protected $table = 'properties';
-    protected $primaryKey = 'id';
+
+    protected $casts = [
+        'price' => 'decimal:2',
+        'area' => 'integer',
+        'rooms' => 'integer',
+        'bathrooms' => 'integer',
+        'floors' => 'integer',
+    ];
 
     /**
-     * Get the user (admin) that owns the property.
+     * مالك العقار.
      */
-    public function admin()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'admin_id');
+        return $this->belongsTo(
+            User::class,
+            'user_id'
+        );
     }
-    public function images()
+
+    /**
+     * اسم بديل لعلاقة مالك العقار.
+     */
+    public function owner(): BelongsTo
     {
-        return $this->hasMany(PropertyImage::class)->orderBy('sort_order');
+        return $this->belongsTo(
+            User::class,
+            'user_id'
+        );
     }
-    public function mainImage()
+
+    /**
+     * جميع صور العقار، الرئيسية أولًا.
+     */
+    public function images(): HasMany
     {
-        return $this->hasOne(PropertyImage::class)->where('is_main', true);
+        return $this->hasMany(PropertyImage::class)
+            ->orderByDesc('is_main')
+            ->orderBy('sort_order');
     }
-    public function user()
+
+    /**
+     * الصورة الرئيسية للعقار.
+     */
+    public function mainImage(): HasOne
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->hasOne(PropertyImage::class)
+            ->where('is_main', true);
     }
+    public function maintenanceRequests()
+{
+    return $this->hasMany(
+        \App\Models\MaintenanceRequest::class
+    );
+}
 }

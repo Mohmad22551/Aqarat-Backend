@@ -22,6 +22,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'city',
+        'neighborhood',
+        'role',
     ];
 
     /**
@@ -54,4 +58,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(property::class);
     }
+    public function maintenanceRequests()
+{
+    return $this->hasMany(
+        \App\Models\MaintenanceRequest::class
+    );
+}
 }

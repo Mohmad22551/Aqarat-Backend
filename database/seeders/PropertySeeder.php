@@ -2,28 +2,33 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Property;
 use App\Models\User;
+use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class PropertySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // 1. جلب أول مستخدم متاح
-        $user = User::first();
+        $owners = User::query()
+            ->where('role', 'owner')
+            ->get();
 
-        // 2. إذا لم يكن هناك أي مستخدم (قاعدة البيانات فارغة)، قم بإنشاء واحد
-        if (!$user) {
-            $user = User::factory()->create();
+        if ($owners->isEmpty()) {
+            throw new RuntimeException(
+                'لا يوجد حساب مالك. شغّل UserSeeder قبل PropertySeeder.'
+            );
         }
 
-        // 3. إنشاء 10 عقارات وربطها بهذا المستخدم باستخدام 'user_id'
-        Property::factory(10)->create([
-            'user_id' => $user->id,
-        ]);
+        foreach (range(1, 12) as $number) {
+            Property::factory()->create([
+                'user_id' => $owners->random()->id,
+            ]);
+        }
+
+        $this->command?->info(
+            'تم إنشاء 12 عقارًا بنجاح.'
+        );
     }
 }

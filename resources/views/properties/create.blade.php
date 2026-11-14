@@ -36,19 +36,80 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label for="status" class="form-label required">
-                                    <i class="fas fa-tag me-2"></i>حالة العقار
-                                </label>
-                                <select name="status" id="status" class="form-select" required>
-                                    <option value="">اختر الحالة</option>
-                                    <option value="للبيع" {{ old('status') == 'للبيع' ? 'selected' : '' }}>للبيع</option>
-                                    <option value="للإيجار" {{ old('status') == 'للإيجار' ? 'selected' : '' }}>للإيجار</option>
-                                    <option value="مؤجر" {{ old('status') == 'مؤجر' ? 'selected' : '' }}>مؤجر</option>
-                                </select>
-                            </div>
-                        </div>
+                        <div class="mb-3">
+    <label for="purpose" class="form-label fw-bold">
+        غرض العقار
+    </label>
+
+    <select name="purpose"
+            id="purpose"
+            class="form-control @error('purpose') is-invalid @enderror"
+            required>
+
+        <option value="">اختر غرض العقار</option>
+
+        <option value="sale"
+            @selected(old('purpose') === 'sale')>
+            للبيع
+        </option>
+
+        <option value="rent"
+            @selected(old('purpose') === 'rent')>
+            للإيجار
+        </option>
+    </select>
+
+    @error('purpose')
+        <div class="invalid-feedback">
+            {{ $message }}
+        </div>
+    @enderror
+
+</div>
+<div
+    class="col-md-6"
+    id="rent-period-wrapper"
+    style="display: none;"
+>
+    <div class="form-group mb-3">
+        <label
+            for="rent_period"
+            class="form-label fw-bold"
+        >
+            دورية الإيجار
+        </label>
+
+        <select
+            name="rent_period"
+            id="rent_period"
+            class="form-select @error('rent_period') is-invalid @enderror"
+        >
+            <option value="">
+                اختر دورية الإيجار
+            </option>
+
+            <option
+                value="monthly"
+                @selected(old('rent_period') === 'monthly')
+            >
+                شهري
+            </option>
+
+            <option
+                value="yearly"
+                @selected(old('rent_period') === 'yearly')
+            >
+                سنوي
+            </option>
+        </select>
+
+        @error('rent_period')
+            <div class="invalid-feedback">
+                {{ $message }}
+            </div>
+        @enderror
+    </div>
+</div>
                     </div>
 
                     <div class="row mb-4">
@@ -74,12 +135,38 @@
                         <div class="col-md-4">
                             <div class="form-group mb-3">
                                 <label for="price" class="form-label required">
-                                    <i class="fas fa-money-bill-wave me-2"></i>السعر
+                                    <i class="fas fa-money-bill-wave me-2"></i>
+                                    <span id="price-label">السعر</span>
                                 </label>
+
                                 <div class="input-group">
-                                    <input type="number" name="price" id="price" class="form-control" placeholder="ادخل السعر" value="{{ old('price') }}" required>
+                                    <input
+                                        type="number"
+                                        name="price"
+                                        id="price"
+                                        class="form-control @error('price') is-invalid @enderror"
+                                        placeholder="ادخل السعر"
+                                        value="{{ old('price') }}"
+                                        min="1"
+                                        step="1"
+                                        required
+                                    >
                                     <span class="input-group-text">ل.س</span>
                                 </div>
+
+                                <div
+                                    id="rent-price-help"
+                                    class="form-text"
+                                    style="display: none;"
+                                >
+                                    أدخل قيمة الإيجار حسب الدورية المختارة.
+                                </div>
+
+                                @error('price')
+                                    <div class="text-danger mt-1">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -155,4 +242,42 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const purpose = document.getElementById('purpose');
+    const rentPeriodWrapper = document.getElementById('rent-period-wrapper');
+    const rentPeriod = document.getElementById('rent_period');
+    const priceLabel = document.getElementById('price-label');
+    const rentPriceHelp = document.getElementById('rent-price-help');
+
+    function updatePriceFields() {
+        if (purpose.value === 'rent') {
+            rentPeriodWrapper.style.display = 'block';
+            rentPeriod.required = true;
+
+            priceLabel.textContent = 'قيمة الإيجار';
+            rentPriceHelp.style.display = 'block';
+
+            return;
+        }
+
+        rentPeriodWrapper.style.display = 'none';
+        rentPeriod.required = false;
+        rentPeriod.value = '';
+
+        priceLabel.textContent =
+            purpose.value === 'sale'
+                ? 'سعر البيع'
+                : 'السعر';
+
+        rentPriceHelp.style.display = 'none';
+    }
+
+    purpose.addEventListener('change', updatePriceFields);
+
+    updatePriceFields();
+});
+</script>
+
 @endsection

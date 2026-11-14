@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('properties', function (Blueprint $table) {
+            $table->decimal('price', 18, 2)->change();
+
+            $table->string('rent_period')
+                ->nullable()
+                ->after('price');
+
+            $table->string('currency')
+                ->default('SYP')
+                ->change();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('properties', function (Blueprint $table) {
+            $table->dropColumn('rent_period');
+
+            $table->decimal('price', 15, 2)->change();
+
+            $table->string('currency')
+                ->default('USD')
+                ->change();
+        });
+    }
+};

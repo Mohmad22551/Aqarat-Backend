@@ -1,7 +1,7 @@
 <?php
 
 namespace Database\Seeders;
-
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
@@ -55,13 +55,17 @@ class UserSeeder extends Seeder
         $admin->assignRole($adminRole);
 
         // 💡 التعديل هنا: استخدام firstOrCreate للمالك
-        $owner = User::firstOrCreate(
-            ['email' => 'owner@owner.com'],
-            [
-                'name' => 'صاحب عقار',
-                'password' => bcrypt('12345678'),
-            ]
-        );
+       $owner = User::updateOrCreate(
+    [
+        'email' => 'owner@owner.com',
+    ],
+    [
+        'name' => 'مالك العقار',
+        'password' => Hash::make('12345678'),
+        'role' => 'owner',
+        'email_verified_at' => now(),
+    ]
+);
         $owner->assignRole($ownerRole);
 
         // 💡 التعديل هنا: استخدام firstOrCreate للمستخدم العادي

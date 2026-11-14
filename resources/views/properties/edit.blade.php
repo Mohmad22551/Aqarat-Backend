@@ -17,6 +17,33 @@
             <form action="{{ route('properties.update', $property->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                <div class="mb-3">
+    <label for="purpose" class="form-label fw-bold">
+        غرض العقار
+    </label>
+
+    <select name="purpose"
+            id="purpose"
+            class="form-control @error('purpose') is-invalid @enderror"
+            required>
+
+        <option value="sale"
+            @selected(old('purpose', $property->purpose) === 'sale')>
+            للبيع
+        </option>
+
+        <option value="rent"
+            @selected(old('purpose', $property->purpose) === 'rent')>
+            للإيجار
+        </option>
+    </select>
+
+    @error('purpose')
+        <div class="invalid-feedback">
+            {{ $message }}
+        </div>
+    @enderror
+</div>
 
                 <!-- المعلومات الأساسية -->
                 <div class="row">

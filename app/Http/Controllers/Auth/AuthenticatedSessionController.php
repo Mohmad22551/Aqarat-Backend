@@ -28,7 +28,14 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+          $user = $request->user();
+
+    return match ($user->role) {
+        'admin' => redirect('/admin/react-dashboard'),
+        'owner' => redirect('/owner/react-dashboard'),
+        'user' => redirect('/user/react-dashboard'),
+        default => redirect('/'),
+    };
     }
 
     /**
